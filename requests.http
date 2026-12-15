@@ -1,0 +1,222 @@
+@baseUrl = http://localhost:8080/api/v1
+
+### ===== DEVELOPERS =====
+
+### D1 Create developer 1 -> 201
+POST {{baseUrl}}/developers
+Content-Type: application/json
+
+{
+  "name": "Asha Rao",
+  "email": "asha@example.com",
+  "phoneNumber": "+91-9876543210",
+  "bio": "Backend developer who loves Java and Spring Boot",
+  "city": "Bengaluru",
+  "yearsOfExperience": 4,
+  "githubUrl": "https://github.com/asharao",
+  "linkedInUrl": "https://linkedin.com/in/asharao",
+  "skills": ["Java", "Spring Boot"]
+}
+
+### D2 Create developer 2 -> 201
+POST {{baseUrl}}/developers
+Content-Type: application/json
+
+{
+  "name": "Ravi Kumar",
+  "email": "ravi@example.com",
+  "phoneNumber": "+91-9123456780",
+  "bio": "Data engineer",
+  "yearsOfExperience": 2,
+  "skills": ["Python"]
+}
+
+### D3 Duplicate email -> 409
+POST {{baseUrl}}/developers
+Content-Type: application/json
+
+{
+  "name": "Someone Else",
+  "email": "asha@example.com",
+  "phoneNumber": "+91-9000000001",
+  "bio": "x",
+  "yearsOfExperience": 1
+}
+
+### D4 Duplicate phone -> 409
+POST {{baseUrl}}/developers
+Content-Type: application/json
+
+{
+  "name": "Someone Else",
+  "email": "other@example.com",
+  "phoneNumber": "+91-9876543210",
+  "bio": "x",
+  "yearsOfExperience": 1
+}
+
+### D5 List all -> 200
+GET {{baseUrl}}/developers
+
+### D6 Get by id -> 200
+GET {{baseUrl}}/developers/1
+
+### D7 Unknown id -> 404
+GET {{baseUrl}}/developers/999
+
+### D8 Full update (PUT) -> 200 (name, bio, skills replaced)
+PUT {{baseUrl}}/developers/1
+Content-Type: application/json
+
+{
+  "name": "Asha R. Rao",
+  "email": "asha@example.com",
+  "phoneNumber": "+91-9876543210",
+  "bio": "Senior backend developer",
+  "city": "Bengaluru",
+  "yearsOfExperience": 5,
+  "githubUrl": "https://github.com/asharao",
+  "linkedInUrl": "https://linkedin.com/in/asharao",
+  "skills": ["Java", "Kafka"]
+}
+
+### D9 Partial update (PATCH) -> 200, only city changes, everything else unchanged
+PATCH {{baseUrl}}/developers/1
+Content-Type: application/json
+
+{
+  "city": "Pune"
+}
+
+### D10 PATCH with explicit null -> 200, bio stays unchanged (null = no change), city changes
+PATCH {{baseUrl}}/developers/1
+Content-Type: application/json
+
+{
+  "bio": null,
+  "city": "Mumbai"
+}
+
+### D11 PUT unknown id -> 404
+PUT {{baseUrl}}/developers/999
+Content-Type: application/json
+
+{
+  "name": "Ghost",
+  "email": "ghost@example.com",
+  "phoneNumber": "+91-9000000002",
+  "bio": "x",
+  "yearsOfExperience": 1
+}
+
+### D12 PATCH unknown id -> 404
+PATCH {{baseUrl}}/developers/999
+Content-Type: application/json
+
+{
+  "city": "Nowhere"
+}
+
+### D13 PUT using another developer's email -> 409
+PUT {{baseUrl}}/developers/2
+Content-Type: application/json
+
+{
+  "name": "Ravi Kumar",
+  "email": "asha@example.com",
+  "phoneNumber": "+91-9123456780",
+  "bio": "Data engineer",
+  "yearsOfExperience": 2
+}
+
+### D14 Skill search - match (case-insensitive) -> 200, contains developer 1
+GET {{baseUrl}}/developers/search?skill=java
+
+### D15 Skill search - no match -> 200 []
+GET {{baseUrl}}/developers/search?skill=Cobol
+
+### ===== PROJECTS =====
+
+### P1 Create project (owner = developer 1) -> 201
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "projectTitle": "DevConnect API",
+  "projectDescription": "REST API connecting developers with projects",
+  "skills": ["Java", "Spring Boot"],
+  "gitHubUrl": "https://github.com/asharao/devconnect",
+  "ownerId": 1
+}
+
+### P2 Duplicate title for same owner -> 409
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "projectTitle": "devconnect api",
+  "projectDescription": "dup",
+  "ownerId": 1
+}
+
+### P3 Unknown owner -> 404
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "projectTitle": "Ghost Project",
+  "projectDescription": "owner does not exist",
+  "ownerId": 999
+}
+
+### P4 List all -> 200
+GET {{baseUrl}}/projects
+
+### P5 Get by id -> 200
+GET {{baseUrl}}/projects/1
+
+### P6 Unknown id -> 404
+GET {{baseUrl}}/projects/999
+
+### P7 Full update (PUT) -> 200
+PUT {{baseUrl}}/projects/1
+Content-Type: application/json
+
+{
+  "projectTitle": "DevConnect API v2",
+  "projectDescription": "Rewritten with DTOs",
+  "skills": ["Java", "PostgreSQL"],
+  "gitHubUrl": "https://github.com/asharao/devconnect",
+  "ownerId": 1
+}
+
+### P8 Partial update (PATCH) -> 200, only description changes
+PATCH {{baseUrl}}/projects/1
+Content-Type: application/json
+
+{
+  "projectDescription": "Only the description changed"
+}
+
+### P9 PUT / PATCH unknown id -> 404
+PATCH {{baseUrl}}/projects/999
+Content-Type: application/json
+
+{
+  "projectDescription": "nope"
+}
+
+### P10 Skill search - match -> 200
+GET {{baseUrl}}/projects/search?skill=java
+
+### P11 Skill search - no match -> 200 []
+GET {{baseUrl}}/projects/search?skill=Cobol
+
+### P12 Projects of developer 1 -> 200 (contains project 1)
+GET {{baseUrl}}/projects/developer/1
+
+### P13 Projects of developer 2 (exists, no projects) -> 200 []
+GET {{baseUrl}}/projects/developer/2
+
+### P14 Projects of unknown developer -> 404
+GET {{baseUrl}}/projects/developer/999
